@@ -23,8 +23,6 @@ name: DAST
 # own configuration so that it self-tests when changed.
 
 on:
-  push:
-    branches: [main]
   pull_request:
     paths:
       - '.github/workflows/dast.yml'

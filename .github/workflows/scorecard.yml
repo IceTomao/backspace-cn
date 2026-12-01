@@ -9,8 +9,7 @@ on:
   branch_protection_rule:
   schedule:
     - cron: '18 4 * * 2' # weekly Tuesday 04:18 UTC
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions: read-all
 

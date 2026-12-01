@@ -22,7 +22,7 @@ vi.mock('../utils/federationAuth.js', async (importActual) => {
 });
 
 import { verifyAttribution, extractDomain } from './federation.js';
-import { resolveLocalUser } from './federation/identity.js';
+import { normalizeIdentityDomain, resolveLocalUser } from './federation/identity.js';
 
 function applyMigrations(db: Database.Database): void {
   const dir = path.resolve(__dirname, '../../drizzle');
@@ -191,7 +191,12 @@ describe('resolveLocalUser identity scoping', () => {
     } as typeof schema.users.$inferInsert).run();
 
     expect(resolveLocalUser('shared-id', testDb, 'https://orbit.ddns.net')?.id).toBe('orbit-row');
+    expect(resolveLocalUser('shared-id', testDb, 'https://orbit.ddns.net:8443')?.id).toBe('orbit-row');
     expect(resolveLocalUser('shared-id', testDb, 'nova.ddns.net')?.id).toBe('shared-id');
+    expect(resolveLocalUser('shared-id', testDb, 'https://nova.ddns.net:3000')?.id).toBe('shared-id');
     expect(resolveLocalUser('shared-id', testDb, 'https://unknown.ddns.net')).toBeUndefined();
+    expect(resolveLocalUser('shared-id', testDb, 'https://unknown.ddns.net:8443')).toBeUndefined();
+    expect(normalizeIdentityDomain('http://127.0.0.1:41234')).toBe('127.0.0.1');
+    expect(normalizeIdentityDomain('orbit.ddns.net:8443')).toBe('orbit.ddns.net');
   });
 });

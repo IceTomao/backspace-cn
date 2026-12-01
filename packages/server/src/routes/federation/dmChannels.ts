@@ -1,5 +1,5 @@
 import { getDb, schema } from '../../db/index.js';
-import { getOurOrigin, normalizeOriginForCompare } from '../../utils/federationAuth.js';
+import { getOurOrigin } from '../../utils/federationAuth.js';
 import { sanitizeUser } from '../../utils/sanitize.js';
 import { generateSnowflake } from '../../utils/snowflake.js';
 import { connectionManager } from '../../ws/handler.js';
@@ -7,6 +7,7 @@ import { getDmMessageWithUser } from '../dm.js';
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 import type { FederatedCallEntry } from '../../ws/handler.js';
 import type { DmChannel, DmMessageWithUser } from '@backspace/shared';
+import { normalizeIdentityDomain } from './identity.js';
 
 /**
  * Build the full DM channel payload used by `dm_channel_created` events.
@@ -244,18 +245,18 @@ export function memberWithIdentity(
   members: readonly DmMemberIdentity[],
   identity: { homeUserId: string; homeInstance: string },
 ): DmMemberIdentity | undefined {
-  const origin = normalizeOriginForCompare(identity.homeInstance);
-  if (!origin) return undefined;
+  const domain = normalizeIdentityDomain(identity.homeInstance);
+  if (!domain) return undefined;
   return members.find((member) =>
     (member.homeUserId || member.id) === identity.homeUserId &&
-    normalizeOriginForCompare(member.homeInstance || getOurOrigin()) === origin,
+    normalizeIdentityDomain(member.homeInstance || getOurOrigin()) === domain,
   );
 }
 
 export function isRelayTarget(members: readonly DmMemberIdentity[], sourceInstance: string): boolean {
-  const source = normalizeOriginForCompare(sourceInstance);
+  const source = normalizeIdentityDomain(sourceInstance);
   return Boolean(source && members.some((member) =>
-    normalizeOriginForCompare(member.homeInstance || getOurOrigin()) === source,
+    normalizeIdentityDomain(member.homeInstance || getOurOrigin()) === source,
   ));
 }
 
@@ -264,10 +265,10 @@ export function mayRelayInto(
   actor: { homeUserId: string; homeInstance: string },
   sourceInstance: string,
 ): boolean {
-  const actorOrigin = normalizeOriginForCompare(actor.homeInstance);
-  const ourOrigin = normalizeOriginForCompare(getOurOrigin());
+  const actorDomain = normalizeIdentityDomain(actor.homeInstance);
+  const ourDomain = normalizeIdentityDomain(getOurOrigin());
   return Boolean(
     memberWithIdentity(members, actor) &&
-    (isRelayTarget(members, sourceInstance) || (actorOrigin && actorOrigin === ourOrigin)),
+    (isRelayTarget(members, sourceInstance) || (actorDomain && actorDomain === ourDomain)),
   );
 }

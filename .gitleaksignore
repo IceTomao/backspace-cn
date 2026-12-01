@@ -1,0 +1,20 @@
+# Verified false positives from historical commits (no real secrets):
+# - 4140bc6: SHA-256 hash of vendor/nvEncodeAPI.h in HDR benchmark JSON
+4140bc6c16b626c6239791d1aaad493b6ba5afbf:experiments/windows-hdr/results/2026-10-18-gpu.json:generic-api-key:14
+
+# - 3f5d812: synthetic test jwtSecret fixtures & hardening plan doc
+3f5d812140e838309273da0a149d59bf2fe41261:docs/superpowers/plans/2026-07-13-plan-b-container-hardening.md:generic-api-key:129
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/auth.test.ts:generic-api-key:555
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/auth.ts:generic-api-key:169
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.approveOutbound.test.ts:generic-api-key:39
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.groupBootstrap.test.ts:generic-api-key:42
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.kick.test.ts:generic-api-key:31
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.ownershipTransfer.test.ts:generic-api-key:55
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.groupMetadataUpdate.test.ts:generic-api-key:42
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.outboundDeny.test.ts:generic-api-key:39
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.outboundApprove.test.ts:generic-api-key:39
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.peerInitiateOutbound.test.ts:generic-api-key:58
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.peeringSubscriptions.test.ts:generic-api-key:35
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.recheck.test.ts:generic-api-key:31
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/routes/federation.peeringNotifications.test.ts:generic-api-key:35
+3f5d812140e838309273da0a149d59bf2fe41261:packages/server/src/utils/storageJanitor.peeringExpiry.test.ts:generic-api-key:38

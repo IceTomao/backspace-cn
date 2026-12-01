@@ -20,6 +20,24 @@ export function extractDomain(homeInstance: string): string {
   }
 }
 
+/**
+ * Normalize an instance origin or bare host[:port] into a lowercase domain
+ * without scheme or port, matching how `users.home_instance` is stored.
+ */
+export function normalizeIdentityDomain(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const host = new URL(candidate).hostname.toLowerCase();
+    return host || null;
+  } catch {
+    const bare = trimmed.replace(/^https?:\/\//i, '').split('/')[0]?.split(':')[0]?.toLowerCase() ?? '';
+    return bare || null;
+  }
+}
+
 
 /**
  * The bare lowercase domain that constitutes this instance's federated
@@ -188,14 +206,14 @@ export function resolveLocalUser(
     .all();
 
   if (homeInstance) {
-    const wantedOrigin = normalizeOriginForCompare(homeInstance);
-    if (!wantedOrigin) return undefined;
+    const wantedDomain = normalizeIdentityDomain(homeInstance);
+    if (!wantedDomain) return undefined;
     const matches = candidates.filter((user) => {
-      const userOrigin = normalizeOriginForCompare(user.homeInstance || getOurOrigin());
-      return userOrigin === wantedOrigin;
+      const userDomain = normalizeIdentityDomain(user.homeInstance || getOurOrigin());
+      return userDomain === wantedDomain;
     });
     if (matches.length === 0) return undefined;
-    if (wantedOrigin === normalizeOriginForCompare(getOurOrigin())) {
+    if (wantedDomain === normalizeIdentityDomain(getOurOrigin())) {
       const nativeMatch = matches.find((user) => user.id === homeUserId && !user.homeInstance);
       if (nativeMatch) return nativeMatch;
     }
